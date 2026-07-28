@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#08070d" />
+  <meta name="color-scheme" content="dark" />
+  <title>COBRA AI Studio — Workflow Builder</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="mobile-scrim mobile-only" id="mobileScrim" aria-hidden="true"></div>
+  <div id="app" class="app-shell" aria-label="COBRA AI Studio Workflow Builder">
+    <aside class="main-sidebar" aria-label="Primary navigation">
+      <button class="mobile-drawer-close mobile-only" id="mobileNavCloseBtn" type="button" aria-label="Close navigation">×</button>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span></div>
+        <div class="brand-copy"><strong>COBRA</strong><small>Local AI Studio</small></div>
+      </div>
+
+      <button class="global-search" id="globalSearchBtn" type="button" aria-label="Search application">
+        <span class="icon">⌕</span><span>Search...</span><kbd>Ctrl K</kbd>
+      </button>
+
+      <nav class="primary-nav">
+        <button data-nav="Home"><span>⌂</span>Home</button>
+        <button data-nav="Generate"><span>▧</span>Generate</button>
+        <button data-nav="App"><span>⌘</span>App <em>BETA</em></button>
+        <button class="active" data-nav="Workflow"><span>⑂</span>Workflow <b>›</b></button>
+        <button data-nav="Models"><span>◉</span>Models</button>
+        <button data-nav="Projects"><span>▱</span>Projects</button>
+        <button data-nav="Chat"><span>▤</span>Chat</button>
+        <button data-nav="Downloads"><span>⇩</span>Downloads</button>
+        <button data-nav="Queue"><span>☷</span>Queue</button>
+        <button data-nav="History"><span>◷</span>History</button>
+        <button data-nav="Settings"><span>⚙</span>Settings</button>
+      </nav>
+
+      <section class="interface-mode" aria-label="Interface mode">
+        <strong>Interface mode</strong>
+        <div class="segmented"><button type="button">Beginner</button><button class="active" type="button">Advanced</button></div>
+      </section>
+      <div class="sidebar-footer"><span>Version</span><span>0.3.0</span></div>
+    </aside>
+
+    <header class="topbar">
+      <button class="mobile-top-button mobile-only" id="mobileMenuBtn" type="button" aria-label="Open navigation">☰</button>
+      <div class="project-heading">
+        <strong>Workflow Builder</strong>
+        <small>Build, save, and batch-run reusable production pipelines</small>
+      </div>
+      <div class="project-meta">
+        <div class="project-icon">⌁</div>
+        <div><strong id="projectTitle">POV Calculator Campaign</strong><small><span class="status-dot"></span> Auto-saved · 12 nodes</small></div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="undoBtn" title="Undo">↶</button>
+        <button class="icon-btn" id="redoBtn" title="Redo">↷</button>
+        <button class="icon-btn" id="fitBtn" title="Fit view">⌕</button>
+        <span class="zoom-readout" id="topZoom">100%</span>
+        <button class="icon-btn" id="autoLayoutBtn" title="Auto layout">⌘</button>
+        <span class="engine-ready"><i></i> Engine ready</span>
+        <button class="secondary-btn" id="saveBtn">▣ Save</button>
+        <button class="primary-btn" id="runBtn">▶ Run Workflow</button>
+        <button class="danger-btn hidden" id="stopBtn">■ Stop</button>
+      </div>
+    </header>
+
+    <aside class="node-library" id="nodeLibrary" aria-label="Node library">
+      <div class="library-tabs">
+        <button class="active" data-library-tab="all">Nodes</button>
+        <button data-library-tab="recent">Recent</button>
+        <button data-library-tab="favorites">Favorites</button>
+        <button id="templatesBtn">Templates</button>
+      </div>
+      <div class="library-title-row"><span>NODE LIBRARY</span><button id="collapseLibraryBtn" title="Collapse">‹</button></div>
+      <div class="library-search"><span>⌕</span><input id="nodeSearchInput" autocomplete="off" placeholder="Search nodes" /><button id="clearNodeSearch" title="Clear">×</button></div>
+      <div class="category-filter" id="categoryFilter"></div>
+      <div class="node-list" id="nodeList"></div>
+    </aside>
+
+    <main class="workflow-area" id="workflowArea" aria-label="Workflow canvas">
+      <div class="canvas-toolbar">
+        <div>
+          <button class="active" id="connectModeBtn">⌁ Connect in order</button>
+          <button id="disconnectModeBtn">⌁ Disconnect</button>
+        </div>
+        <div class="runtime-stats">
+          <span>Ready</span><span><b id="requiredCount">0</b> required</span><span>$0.42 est.</span><span>18.6s GPU</span>
+        </div>
+      </div>
+
+      <div class="canvas-viewport" id="canvasViewport" tabindex="0">
+        <div class="canvas-grid" id="canvasGrid"></div>
+        <div class="world" id="world">
+          <div class="frame-layer" id="frameLayer"></div>
+          <svg class="connection-layer" id="connectionLayer" aria-hidden="true">
+            <defs>
+              <filter id="glow"><feGaussianBlur stdDeviation="2.6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <g id="connectionGroup"></g>
+            <path id="tempConnection" class="temp-connection" d="" hidden></path>
+          </svg>
+          <div class="nodes-layer" id="nodesLayer"></div>
+          <div class="notes-layer" id="notesLayer"></div>
+        </div>
+        <div class="selection-box" id="selectionBox" hidden></div>
+        <div class="drop-hint" id="dropHint">Drop image, video, or node here</div>
+
+        <div class="floating-tools" aria-label="Canvas controls">
+          <button id="zoomOutBtn" title="Zoom out">−</button>
+          <button id="zoomValueBtn" title="Reset zoom">100%</button>
+          <button id="zoomInBtn" title="Zoom in">+</button>
+          <button id="fitViewBtn" title="Fit view">⊡</button>
+          <button id="gridToggleBtn" class="active" title="Toggle grid">#</button>
+          <button id="minimapToggleBtn" class="active" title="Toggle minimap">▦</button>
+        </div>
+
+        <div class="minimap" id="minimap" aria-label="Workflow minimap">
+          <div id="minimapContent"></div><div class="minimap-viewport" id="minimapViewport"></div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="inspector" id="inspector" aria-label="Properties inspector">
+      <button class="mobile-drawer-close mobile-only" id="mobileInspectorCloseBtn" type="button" aria-label="Close inspector">×</button>
+      <div class="inspector-empty" id="inspectorEmpty">
+        <div class="empty-icon">⌁</div><strong>Select a node</strong><p>Choose a node to edit its parameters, inputs, outputs, and execution settings.</p>
+      </div>
+      <div class="inspector-content hidden" id="inspectorContent">
+        <div class="inspector-header">
+          <div class="node-icon large" id="inspectorIcon">✦</div>
+          <div><strong id="inspectorTitle">Generate Scene</strong><small id="inspectorSubtitle">GENERATION</small></div>
+          <button id="deleteSelectedBtn" title="Delete node">⌫</button>
+        </div>
+        <div class="inspector-tabs" id="inspectorTabs">
+          <button class="active" data-tab="parameters">Parameters</button><button data-tab="inputs">Inputs</button><button data-tab="outputs">Outputs</button><button data-tab="preview">Preview</button><button data-tab="advanced">Advanced</button>
+        </div>
+        <div class="inspector-body" id="inspectorBody"></div>
+      </div>
+    </aside>
+
+    <section class="execution-panel" id="executionPanel" aria-label="Execution console">
+      <div class="execution-tabs">
+        <div><button class="active" data-exec-tab="console">Logs</button><button data-exec-tab="results">Results</button><button data-exec-tab="queue">Queue</button><button data-exec-tab="analytics">Analytics</button><button data-exec-tab="errors">Errors</button></div>
+        <div><button id="clearConsoleBtn">Clear</button><button id="toggleConsoleBtn">⌄</button></div>
+      </div>
+      <div class="execution-content" id="executionContent"></div>
+      <div class="execution-status"><span id="queueStatus">Queue idle</span><span>Completed: <b id="completedCount">357</b> &nbsp; Failed: <b id="failedCount">0</b> &nbsp; Running: <b id="runningCount">0</b></span></div>
+    </section>
+  </div>
+
+  <nav class="mobile-bottom-nav mobile-only" id="mobileBottomNav" aria-label="Mobile workspace controls">
+    <button id="mobileNodesBtn" type="button"><span>＋</span><small>Nodes</small></button>
+    <button id="mobileCanvasBtn" type="button" class="active"><span>⌁</span><small>Canvas</small></button>
+    <button id="mobileInspectorBtn" type="button"><span>⚙</span><small>Inspect</small></button>
+    <button id="mobileLogsBtn" type="button"><span>▤</span><small>Logs</small></button>
+  </nav>
+
+  <div class="context-menu" id="contextMenu" hidden role="menu"></div>
+
+  <div class="command-palette-backdrop" id="commandPalette" hidden>
+    <div class="command-palette" role="dialog" aria-modal="true" aria-label="Add node">
+      <div class="command-search"><span>⌕</span><input id="commandInput" placeholder="Search nodes, actions, and templates…" autocomplete="off"/><kbd>Esc</kbd></div>
+      <div class="command-results" id="commandResults"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="templatesModal" hidden>
+    <section class="modal marketplace-modal" role="dialog" aria-modal="true">
+      <header><div><small>WORKFLOW MARKETPLACE</small><h2>Start from a production-ready template</h2></div><button data-close-modal="templatesModal">×</button></header>
+      <div class="marketplace-filters" id="templateFilters"></div>
+      <div class="template-grid" id="templateGrid"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="variablesModal" hidden>
+    <section class="modal variables-modal" role="dialog" aria-modal="true">
+      <header><div><small>WORKFLOW VARIABLES</small><h2>Reusable project values</h2></div><button data-close-modal="variablesModal">×</button></header>
+      <div class="variable-toolbar"><input id="variableSearch" placeholder="Search variables"/><button id="addVariableBtn" class="primary-btn">+ Add Variable</button></div>
+      <div id="variablesTable" class="variables-table"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="previewModal" hidden>
+    <section class="modal preview-modal" role="dialog" aria-modal="true">
+      <header><div><small>WORKFLOW RESULT</small><h2>POV Calculator Campaign</h2></div><button data-close-modal="previewModal">×</button></header>
+      <div class="preview-layout"><div class="final-preview" id="finalPreview"></div><div class="preview-details"><h3>Execution completed</h3><p>12 nodes completed successfully. The final 9:16 output was generated, enhanced, cropped, and exported.</p><dl><div><dt>Resolution</dt><dd>1080 × 1920</dd></div><div><dt>Runtime</dt><dd id="finalRuntime">14.8s</dd></div><div><dt>Estimated cost</dt><dd>$0.42</dd></div><div><dt>GPU peak</dt><dd>10.7 GB</dd></div></dl><button class="primary-btn" id="downloadResultBtn">⇩ Download PNG</button></div></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <section class="modal confirm-modal"><header><h2 id="confirmTitle">Confirm action</h2><button data-close-modal="confirmModal">×</button></header><p id="confirmMessage"></p><div class="confirm-actions"><button data-close-modal="confirmModal">Cancel</button><button class="primary-btn" id="confirmActionBtn">Confirm</button></div></section>
+  </div>
+
+  <input type="file" id="workflowImportInput" accept="application/json" hidden />
+  <input type="file" id="assetImportInput" accept="image/*,video/*" multiple hidden />
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
